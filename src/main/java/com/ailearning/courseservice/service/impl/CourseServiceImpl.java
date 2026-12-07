@@ -38,6 +38,10 @@ public class CourseServiceImpl implements CourseService {
         Course course = Course.builder()
                 .subject(subject)
                 .creatorId(request.getCreatorId())
+                .creatorName(request.getCreatorName())
+                .creatorEmail(request.getCreatorEmail())
+                .creatorAvatar(request.getCreatorAvatar())
+                .gradeLevel(request.getGradeLevel())
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .thumbnailUrl(request.getThumbnailUrl())
@@ -52,6 +56,19 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public List<CourseResponse> getAllCourses() {
+<<<<<<< Updated upstream
+=======
+        String cacheKey = "course:v2:all";
+        String cached = redisCacheService.get(cacheKey);
+        if (cached != null && !cached.isBlank()) {
+            try {
+                log.info("Redis cache HIT for key [{}]", cacheKey);
+                return objectMapper.readValue(cached, new TypeReference<List<CourseResponse>>() {});
+            } catch (Exception e) {
+                log.warn("Failed to deserialize cached courses: {}", e.getMessage());
+            }
+        }
+>>>>>>> Stashed changes
 
         return courseRepository.findAll()
                 .stream()
@@ -61,6 +78,19 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public CourseResponse getCourseById(Long courseId) {
+<<<<<<< Updated upstream
+=======
+        String cacheKey = "course:v2:id:" + courseId;
+        String cached = redisCacheService.get(cacheKey);
+        if (cached != null && !cached.isBlank()) {
+            try {
+                log.info("Redis cache HIT for key [{}]", cacheKey);
+                return objectMapper.readValue(cached, CourseResponse.class);
+            } catch (Exception e) {
+                log.warn("Failed to deserialize cached course: {}", e.getMessage());
+            }
+        }
+>>>>>>> Stashed changes
 
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() ->
@@ -72,6 +102,19 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public List<CourseResponse> getCoursesBySubject(Long subjectId) {
+<<<<<<< Updated upstream
+=======
+        String cacheKey = "course:v2:subject:" + subjectId;
+        String cached = redisCacheService.get(cacheKey);
+        if (cached != null && !cached.isBlank()) {
+            try {
+                log.info("Redis cache HIT for key [{}]", cacheKey);
+                return objectMapper.readValue(cached, new TypeReference<List<CourseResponse>>() {});
+            } catch (Exception e) {
+                log.warn("Failed to deserialize cached courses by subject: {}", e.getMessage());
+            }
+        }
+>>>>>>> Stashed changes
 
         return courseRepository.findBySubjectSubjectId(subjectId)
                 .stream()
@@ -81,6 +124,19 @@ public class CourseServiceImpl implements CourseService {
 
     @Override
     public List<CourseResponse> getCoursesByCreator(Long creatorId) {
+<<<<<<< Updated upstream
+=======
+        String cacheKey = "course:v2:creator:" + creatorId;
+        String cached = redisCacheService.get(cacheKey);
+        if (cached != null && !cached.isBlank()) {
+            try {
+                log.info("Redis cache HIT for key [{}]", cacheKey);
+                return objectMapper.readValue(cached, new TypeReference<List<CourseResponse>>() {});
+            } catch (Exception e) {
+                log.warn("Failed to deserialize cached courses by creator: {}", e.getMessage());
+            }
+        }
+>>>>>>> Stashed changes
 
         return courseRepository.findByCreatorId(creatorId)
                 .stream()
@@ -110,6 +166,21 @@ public class CourseServiceImpl implements CourseService {
         course.setThumbnailUrl(request.getThumbnailUrl());
         course.setLevel(request.getLevel());
         course.setStatus(request.getStatus());
+        if (request.getCreatorId() != null) {
+            course.setCreatorId(request.getCreatorId());
+        }
+        if (request.getCreatorName() != null && !request.getCreatorName().isBlank()) {
+            course.setCreatorName(request.getCreatorName());
+        }
+        if (request.getCreatorEmail() != null && !request.getCreatorEmail().isBlank()) {
+            course.setCreatorEmail(request.getCreatorEmail());
+        }
+        if (request.getCreatorAvatar() != null) {
+            course.setCreatorAvatar(request.getCreatorAvatar());
+        }
+        if (request.getGradeLevel() != null && !request.getGradeLevel().isBlank()) {
+            course.setGradeLevel(request.getGradeLevel());
+        }
 
         Course updatedCourse = courseRepository.save(course);
 
@@ -125,6 +196,26 @@ public class CourseServiceImpl implements CourseService {
                                 "Course not found"));
 
         courseRepository.delete(course);
+<<<<<<< Updated upstream
+=======
+
+        evictCourseCache(courseId, subjectId);
+    }
+
+    private void evictCourseCache(Long courseId, Long subjectId) {
+        redisCacheService.delete("course:all");
+        redisCacheService.delete("course:v2:all");
+        if (courseId != null) {
+            redisCacheService.delete("course:id:" + courseId);
+            redisCacheService.delete("course:v2:id:" + courseId);
+        }
+        if (subjectId != null) {
+            redisCacheService.delete("course:subject:" + subjectId);
+            redisCacheService.delete("course:v2:subject:" + subjectId);
+        }
+        redisCacheService.deletePattern("course:creator:*");
+        redisCacheService.deletePattern("course:v2:creator:*");
+>>>>>>> Stashed changes
     }
 
     private CourseResponse mapToResponse(Course course) {
@@ -133,6 +224,10 @@ public class CourseServiceImpl implements CourseService {
                 .courseId(course.getCourseId())
                 .subjectId(course.getSubject().getSubjectId())
                 .creatorId(course.getCreatorId())
+                .creatorName(course.getCreatorName())
+                .creatorEmail(course.getCreatorEmail())
+                .creatorAvatar(course.getCreatorAvatar())
+                .gradeLevel(course.getGradeLevel())
                 .title(course.getTitle())
                 .description(course.getDescription())
                 .thumbnailUrl(course.getThumbnailUrl())

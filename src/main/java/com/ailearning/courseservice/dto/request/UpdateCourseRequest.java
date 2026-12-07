@@ -11,6 +11,16 @@ public class UpdateCourseRequest {
 
     private Long subjectId;
 
+    private Long creatorId;
+
+    private String creatorName;
+
+    private String creatorEmail;
+
+    private String creatorAvatar;
+
+    private String gradeLevel;
+
     @NotBlank
     private String title;
 

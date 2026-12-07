@@ -30,6 +30,18 @@ public class Course {
     @Column(name = "creator_id", nullable = false)
     private Long creatorId;
 
+    @Column(name = "creator_name")
+    private String creatorName;
+
+    @Column(name = "creator_email")
+    private String creatorEmail;
+
+    @Column(name = "creator_avatar", columnDefinition = "LONGTEXT")
+    private String creatorAvatar;
+
+    @Column(name = "grade_level")
+    private String gradeLevel;
+
     @Column(nullable = false)
     private String title;
 

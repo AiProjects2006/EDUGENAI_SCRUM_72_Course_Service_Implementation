@@ -15,6 +15,14 @@ public class CreateCourseRequest {
     @NotNull
     private Long creatorId;
 
+    private String creatorName;
+
+    private String creatorEmail;
+
+    private String creatorAvatar;
+
+    private String gradeLevel;
+
     @NotBlank
     private String title;
 
